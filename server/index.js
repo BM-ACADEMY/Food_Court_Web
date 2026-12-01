@@ -115,6 +115,12 @@ const app = express();
 const server = http.createServer(app);
 
 // ✅ Middleware
+// Extra frontend origins (comma-separated), e.g. FRONTEND_URLS=https://my-app.vercel.app
+const extraOrigins = (process.env.FRONTEND_URLS || '')
+  .split(',')
+  .map((o) => o.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+
 app.use(cookieParser());
 app.use(cors({
   origin: function (origin, callback) {
@@ -122,7 +128,8 @@ app.use(cors({
       "https://pegasus2026.com",
       "https://www.pegasus2026.com",
       "https://pegasus2025sample.vercel.app",
-      "http://localhost:5173"
+      "http://localhost:5173",
+      ...extraOrigins
     ];
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, origin);

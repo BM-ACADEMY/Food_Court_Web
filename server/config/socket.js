@@ -82,7 +82,11 @@ const initSocket = async (server) => {
         "https://www.pegasus2026.com",
         "https://pegasus2025sample.vercel.app",
         "http://localhost:5173",
-      ],
+        ...(process.env.FRONTEND_URLS || '')
+          .split(',')
+          .map((o) => o.trim().replace(/\/$/, ''))
+          .filter(Boolean),
+      ].filter(Boolean),
       credentials: true,
       methods: ["GET", "POST"],
     },
