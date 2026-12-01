@@ -95,9 +95,11 @@ const initSocket = async (server) => {
     pingTimeout: 20000,
   });
 
-  if (process.env.NODE_ENV === 'production') {
+  // Use the Redis adapter only when a Redis host is configured (e.g. VPS + PM2 cluster).
+  // Single-instance hosts like Render run without Redis.
+  if (process.env.REDIS_HOST) {
     // ✅ Redis pub/sub setup with logs
-    const pubClient = createClient({ url: `redis://${process.env.REDIS_HOST || '127.0.0.1'}:${process.env.REDIS_PORT || 6379}` });
+    const pubClient = createClient({ url: `redis://${process.env.REDIS_HOST}:${process.env.REDIS_PORT || 6379}` });
     const subClient = pubClient.duplicate();
 
     pubClient.on("connect", () => console.log("✅ Redis PUB connected"));
@@ -112,7 +114,7 @@ const initSocket = async (server) => {
     socketIO.adapter(createAdapter(pubClient, subClient));
     console.log("🔁 Redis adapter initialized");
   } else {
-    console.log("⚠️ Running in development mode, skipping Redis adapter");
+    console.log("⚠️ REDIS_HOST not set, skipping Redis adapter");
   }
 
   io = socketIO;
